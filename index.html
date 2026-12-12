@@ -1035,16 +1035,7 @@ function buildAction(pi, r) {
         area.innerHTML = `<h3>狂人の能力（人狼の確認）</h3><p class="sub">このゲームにいる人狼を確認できます。他の人に見られないようにしてください。</p><button type="button" class="primary wide" id="madmanCheckBtn">人狼を確認する</button>`;
         $('madmanCheckBtn').onclick = () => {
           sfx.tap();
-          doneAction('人狼を確認しました。', `<h3>人狼の確認</h3>${cardsHTML}`);
-        };
-      }
-    }
-  else {
-    noAbility();
-  }
-}
-
-/* Post-night notice / bread delivery for players whose turns already passed */
+          doneAction('人狼を確認しました。', `<h3>人狼の確認</h3>${/* Post-night notice / bread delivery for players whose turns already passed */
 function renderMail() {
   const recipient = mailRecipients[mailIndex];
   $('mailContent').innerHTML = `<div class="card"><div class="big">✉️</div><h2>${esc(players[recipient])} さんへ</h2><p style="white-space:pre-line">${esc(notices[recipient])}</p></div><p class="sub">内容を確認したら、ボタンを押して次へ進んでください。</p>`;
