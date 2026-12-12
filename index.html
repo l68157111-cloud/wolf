@@ -1023,6 +1023,22 @@ function buildAction(pi, r) {
       doneAction(`${players[t]} を感染させました。${players[t]} は人狼陣営として扱われます。`);
     });
   }
+    else if (r.id === 'madman') {
+      const wolves = nightOriginal
+        .map((origRole, i) => ({ role: origRole, index: i }))
+        .filter(x => x.role === 'wolf' || x.role === 'bigwolf');
+
+      if (!wolves.length) {
+        noAbility();
+      } else {
+        const cardsHTML = `<div class="cardgallery">${wolves.map(x => `<div class="cardtile">${images[x.index] || ''}<div class="cap">${esc(players[x.index])}（${esc(roleOf(x.role).name)}）</div></div>`).join('')}</div>`;
+        area.innerHTML = `<h3>狂人の能力（人狼の確認）</h3><p class="sub">このゲームにいる人狼を確認できます。他の人に見られないようにしてください。</p><button type="button" class="primary wide" id="madmanCheckBtn">人狼を確認する</button>`;
+        $('madmanCheckBtn').onclick = () => {
+          sfx.tap();
+          doneAction('人狼を確認しました。', `<h3>人狼の確認</h3>${cardsHTML}`);
+        };
+      }
+    }
   else {
     noAbility();
   }
