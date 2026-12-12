@@ -62,6 +62,8 @@ button.secondary{background:#244f55;color:#e5f5ed;border:2px solid #38727a;paddi
 .wide{width:100%}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row button{flex:0 0 auto}
 .notice{padding:10px;background:#071f26;border:1px solid #39717a;color:#c5e0d8;font-size:11px;line-height:1.6;margin:10px 0}
+.session-box{padding:10px;background:#07232b;border:1px solid #488c96;color:#d6eee8;font-size:11px;line-height:1.55;margin:10px 0}
+.session-box b{color:#ffe477}
 .player{display:flex;gap:7px;margin:7px 0;align-items:center}.player input{flex:1}.player button{padding:8px}
 .player-pt-badge{background:#0b2830;border:1px solid #39717a;color:#f3cf4d;font-size:11px;font-weight:900;padding:9px 8px;border-radius:2px;white-space:nowrap}
 
@@ -230,6 +232,7 @@ footer{text-align:center;font-size:10px;color:#7ca19c;margin-top:24px}
   .winner-banner .winner-detail{font-size:10px}
   .result{padding:6px 0;font-size:10px}
   .notice{padding:7px;margin:6px 0;font-size:10px}
+  .session-box{padding:7px;margin:6px 0;font-size:10px}
   .vote-option{padding:6px;margin:4px 0;font-size:11px}
   button.primary,button.gold-btn{padding:10px;font-size:12px}
 }
@@ -274,6 +277,8 @@ footer{text-align:center;font-size:10px;color:#7ca19c;margin-top:24px}
     <h2>ROLE SETTINGS</h2>
     <p class="sub">カード総数は「プレイヤー人数＋3枚」。人狼は最低1枚が固定で、村人は残り枠に合わせて自動調整されます。</p>
     <div class="notice" id="capacityInfo"></div>
+    <div class="session-box" id="sessionRecordBox"></div>
+    <button class="gold-btn wide" id="continueFromRoles" style="margin-bottom:10px">🔁 本日のメンバーで続ける（ポイント維持）</button>
     <div class="team-title">Villager Team（村人陣営）</div>
     <div id="villageRoles"></div>
     <div class="team-title wolf">Werewolf Team（人狼陣営）</div>
@@ -412,7 +417,7 @@ footer{text-align:center;font-size:10px;color:#7ca19c;margin-top:24px}
     <div class="notice">
       <b>基本ルール＆ポイント：</b><br>
       ・カードは「人数＋3枚」を使用し、余った3枚は墓場に置かれます。<br>
-      ・<b>獲得ポイント：</b>人狼陣営勝利 ＝ <b>＋3 pt</b> ／ 村人陣営勝利 ＝ <b>＋2 pt</b> ／ 第三陣営勝利 ＝ <b>＋2 pt</b>。<br>
+      ・<b>獲得ポイント：</b>人狼陣営勝利（狂人も含む） ＝ <b>＋3 pt</b> ／ 村人陣営勝利（平和村の狂人も含む） ＝ <b>＋2 pt</b> ／ 第三陣営勝利 ＝ <b>＋2 pt</b>。<br>
       ・<b>勝利優先順位：</b>第三陣営（吊人・シリアルキラー）の条件達成 ＞ 人狼処刑時の追加道連れ（赤ずきん狙撃で人狼勝利）／狩人の道連れ ＞ 人狼の処刑有無（村人陣営 vs 人狼陣営）。
     </div>
     <h3>全役職一覧</h3>
@@ -436,7 +441,7 @@ const DEFAULT_ROLES = [
   {id:'cia',name:'CIA',team:'v',icon:'🕶️',ability:'wolfmates',desc:'村人陣営でありながら、夜にすべての人狼陣営プレイヤーを確認できます。正体がバレないように立ち回りましょう。'},
   {id:'hunter',name:'狩人',team:'v',icon:'🏹',ability:'none',desc:'投票で自分が処刑された場合、指定したプレイヤー1人を道連れにします。道連れ相手が人狼なら村人陣営の勝利。'},
   {id:'wolf',name:'人狼',team:'w',icon:'🐺',ability:'wolfmates',desc:'他の人狼陣営の仲間を確認できます。人狼陣営が1人も処刑されなければ人狼チームの勝利です。'},
-  {id:'madman',name:'狂人',team:'w',icon:'🎭',ability:'madman',desc:'人狼・大狼を確認できます（人狼陣営の仲間一覧には映りません）。平和村では村人陣営扱いになります。'},
+  {id:'madman',name:'狂人',team:'w',icon:'🎭',ability:'madman',desc:'人狼・大狼を確認できます（人狼陣営の仲間一覧には映りません）。人狼勝利で+3pt、平和村では村人陣営扱い（+2pt）。'},
   {id:'bigwolf',name:'大狼',team:'w',icon:'🐺',ability:'bigwolf',desc:'人狼陣営の仲間を確認できるうえに、墓場にある3枚のカードもすべて確認できます。'},
   {id:'wolfrobber',name:'怪盗オオカミ',team:'w',icon:'🐺',ability:'robber',desc:'人狼陣営の怪盗です。他プレイヤー1人と役職を交換できます（交換後の役職の陣営になります）。'},
   {id:'infected',name:'感染者',team:'w',icon:'🦠',ability:'infected',desc:'人狼陣営です。夜に他プレイヤー1人を選んで感染させ、その人を人狼陣営（勝利条件が人狼チーム）に変えます。'},
@@ -448,6 +453,7 @@ let roles = JSON.parse(JSON.stringify(DEFAULT_ROLES));
 let players = ['プレイヤー1', 'プレイヤー2', 'プレイヤー3'];
 let pointsMap = {};
 let lastRoundEarned = [];
+let todaySession = null; // { dateKey, updatedAt, members: [...] }
 let deck = [], hands = [], votes = [], current = 0, turnIndex = 0, turnOrder = [];
 let nightOriginal = [], swapEvents = [], notices = [], mailRecipients = [], mailIndex = 0;
 let infectedFlags = [], whiteNoticeRecipients = {}, robberActorRoles = new Map();
@@ -462,12 +468,28 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roleOf = r => typeof r === 'string' ? roles.find(x => x.id === r) : (r && r.id ? (roles.find(x => x.id === r.id) || r) : r);
 const WOLF_IDS = new Set(['wolf', 'bigwolf', 'wolfrobber', 'infected']);
+// 仲間一覧・人狼存在判定用（狂人は人狼陣営一覧に映さず、人狼不在の平和村判定からも除外）
 const isWolfSideRole = r => {
   const rr = roleOf(r);
   if (!rr) return false;
   if (rr.id === 'madman') return false;
   return WOLF_IDS.has(rr.id) || rr.team === 'w';
 };
+// 勝敗・ポイント計算用（狂人は人狼陣営勝利時に +3pt 獲得対象）
+const isWolfTeamMember = r => {
+  const rr = roleOf(r);
+  if (!rr) return false;
+  return WOLF_IDS.has(rr.id) || rr.id === 'madman' || rr.team === 'w';
+};
+
+function todayKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 function getPlayerPoints(name) {
   const key = (name || '').trim();
   return key ? (pointsMap[key] || 0) : 0;
@@ -476,6 +498,54 @@ function addPlayerPoints(name, pts) {
   const key = (name || '').trim();
   if (!key || !pts) return;
   pointsMap[key] = (pointsMap[key] || 0) + pts;
+}
+
+function recordTodaySession(memberNames) {
+  const cleaned = memberNames.map((p, i) => (p || '').trim() || `プレイヤー${i + 1}`);
+  todaySession = {
+    dateKey: todayKey(),
+    updatedAt: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }),
+    members: cleaned.map(name => ({ name, pt: getPlayerPoints(name) }))
+  };
+  saveState();
+  renderSessionRecord();
+}
+
+function renderSessionRecord() {
+  const box = $('sessionRecordBox');
+  const btn = $('continueFromRoles');
+  if (!box || !btn) return;
+  if (!todaySession || !Array.isArray(todaySession.members) || todaySession.members.length < 3) {
+    box.innerHTML = '<b>本日のメンバー記録：</b>まだありません（ゲーム開始時に自動記録されます）。';
+    btn.disabled = true;
+    return;
+  }
+  const dayLabel = todaySession.dateKey === todayKey() ? '本日' : todaySession.dateKey;
+  const listText = todaySession.members
+    .map(m => `${esc(m.name)}（${getPlayerPoints(m.name)}pt）`)
+    .join(' / ');
+  box.innerHTML = `<b>${dayLabel}のメンバー記録（${todaySession.updatedAt || ''}更新）：</b><br>${listText}`;
+  btn.disabled = false;
+}
+
+function jumpToTodaySession() {
+  if (!todaySession || !Array.isArray(todaySession.members) || todaySession.members.length < 3) {
+    alert('まだ本日のメンバー記録がありません。まずは「役職を配る」からゲームを開始してください。');
+    return;
+  }
+  players = todaySession.members.map((m, i) => m.name || `プレイヤー${i + 1}`);
+  todaySession.members.forEach(m => {
+    const key = (m.name || '').trim();
+    if (key && !(key in pointsMap) && typeof m.pt === 'number') {
+      pointsMap[key] = m.pt;
+    }
+  });
+  saveState();
+  renderPlayers();
+  renderRoles();
+  renderSessionRecord();
+  sfx.tap();
+  startRound();
 }
 
 /* Web Audio API Sound Effects */
@@ -519,7 +589,7 @@ function saveState() {
     const customRoles = roles.filter(r => r.custom);
     const counts = {};
     roles.forEach(r => { if (r.id !== 'villager') counts[r.id] = r.count || 0; });
-    localStorage.setItem('onw_complete_state', JSON.stringify({ players, counts, customRoles, pointsMap }));
+    localStorage.setItem('onw_complete_state', JSON.stringify({ players, counts, customRoles, pointsMap, todaySession }));
   } catch (e) {}
 }
 function loadState() {
@@ -531,6 +601,9 @@ function loadState() {
       }
       if (saved.pointsMap && typeof saved.pointsMap === 'object') {
         pointsMap = saved.pointsMap;
+      }
+      if (saved.todaySession && typeof saved.todaySession === 'object') {
+        todaySession = saved.todaySession;
       }
       if (Array.isArray(saved.customRoles)) {
         saved.customRoles.forEach(cr => {
@@ -565,8 +638,12 @@ function resetAllPoints() {
   if (!confirm('全員の累計ポイントを0ptにリセットしますか？')) return;
   pointsMap = {};
   lastRoundEarned = [];
+  if (todaySession && Array.isArray(todaySession.members)) {
+    todaySession.members.forEach(m => { m.pt = 0; });
+  }
   saveState();
   renderPlayers();
+  renderSessionRecord();
   if ($('results').classList.contains('active')) showResults();
   sfx.tap();
 }
@@ -582,10 +659,14 @@ $('resetSaveBtn').onclick = () => {
   players = ['プレイヤー1', 'プレイヤー2', 'プレイヤー3'];
   pointsMap = {};
   lastRoundEarned = [];
+  todaySession = null;
   renderPlayers();
   renderRoles();
+  renderSessionRecord();
   sfx.tap();
 };
+
+$('continueFromRoles').onclick = jumpToTodaySession;
 
 /* Setup Rendering */
 function section(t) { return t === 'v' ? 'villageRoles' : t === 'w' ? 'wolfRoles' : 'otherRoles'; }
@@ -605,6 +686,7 @@ function renderPlayers() {
       players[i] = e.target.value;
       d.querySelector('.player-pt-badge').textContent = `${getPlayerPoints(players[i])} pt`;
       saveState();
+      renderSessionRecord();
     };
     d.querySelector('button').onclick = () => {
       sfx.tap();
@@ -612,6 +694,7 @@ function renderPlayers() {
       saveState();
       renderPlayers();
       renderRoles();
+      renderSessionRecord();
     };
     $('players').append(d);
   });
@@ -708,6 +791,7 @@ function renderRoles() {
     $(section(r.team)).append(d);
   });
   updateCount();
+  renderSessionRecord();
 }
 
 function selected() {
@@ -793,7 +877,7 @@ function startRound() {
   }
   players = players.map((p, i) => p.trim() || `プレイヤー${i + 1}`);
   renderPlayers();
-  saveState();
+  recordTodaySession(players);
   sfx.reveal();
 
   deck = shuffle(selected());
@@ -1081,7 +1165,7 @@ function displayDiscussion() {
   paintTimer();
   const roleOrder = new Map(roles.map((r, i) => [r.id, i]));
   const orderedCards = deck.map((r, i) => ({ r, i })).sort((a, b) => {
-    const rank = x => isWolfSideRole(x.r) ? 0 : x.r.team === 'o' ? 1 : x.r.id === 'villager' ? 3 : 2;
+    const rank = x => isWolfTeamMember(x.r) ? 0 : x.r.team === 'o' ? 1 : x.r.id === 'villager' ? 3 : 2;
     return rank(a) - rank(b) || (roleOrder.get(a.r.id) ?? 999) - (roleOrder.get(b.r.id) ?? 999) || a.i - b.i;
   });
   $('discussionCards').innerHTML = orderedCards.map(({ r }) => `<div class="cardtile">${images[r.id] ? `<img src="${images[r.id]}" alt="${esc(r.name)}">` : `<div class="fallback">${r.icon}</div>`}<b>${esc(r.name)}</b></div>`).join('');
@@ -1281,7 +1365,7 @@ function formatPlayerRoleLine(i) {
 
 function getEffectiveFaction(i, isPeaceVillage = false) {
   if (hands[i].id === 'madman' && isPeaceVillage) return 'v';
-  if (infectedFlags[i] || isWolfSideRole(hands[i])) return 'w';
+  if (infectedFlags[i] || isWolfTeamMember(hands[i])) return 'w';
   if (hands[i].team === 'o') return 'o';
   return 'v';
 }
@@ -1368,7 +1452,7 @@ function showResults() {
 
   lastRoundEarned = computeRoundPoints(winSpec, isPeaceVillage);
   players.forEach((p, i) => addPlayerPoints(p, lastRoundEarned[i]));
-  saveState();
+  recordTodaySession(players);
   renderPlayers();
 
   const rankingSorted = players
@@ -1451,6 +1535,7 @@ loadImages();
 paintTimer();
 renderPlayers();
 renderRoles();
+renderSessionRecord();
 </script>
 </body>
 </html>
