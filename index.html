@@ -1047,7 +1047,6 @@ $('mailNext').onclick = () => {
 function displayDiscussion() {
   stopTimer();
   timerSeconds = 180;
-  startTimer();
   paintTimer();
   const roleOrder = new Map(roles.map((r, i) => [r.id, i]));
   const orderedCards = deck.map((r, i) => ({ r, i })).sort((a, b) => {
@@ -1055,7 +1054,7 @@ function displayDiscussion() {
     return rank(a) - rank(b) || (roleOrder.get(a.r.id) ?? 999) - (roleOrder.get(b.r.id) ?? 999) || a.i - b.i;
   });
   $('discussionCards').innerHTML = orderedCards.map(({ r }) => `<div class="cardtile">${images[r.id] ? `<img src="${images[r.id]}" alt="${esc(r.name)}">` : `<div class="fallback">${r.icon}</div>`}<b>${esc(r.name)}</b></div>`).join('');
-  screen('discussion');
+  screen('discussion');  $('timerStart').onclick();
 }
 
 /* Voting */
