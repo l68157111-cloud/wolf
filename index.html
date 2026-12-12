@@ -885,7 +885,7 @@ function renderTurnIntro(pi) {
 }
 
 function revealPlayerRole(pi) {
-  const r = typeof nightOriginal[pi] === 'string' ? roleOf(nightOriginal[pi]) : nightOriginal[pi];
+ const r = (typeof nightOriginal[pi] === 'object' && nightOriginal[pi] !== null) ? nightOriginal[pi] : roleOf(nightOriginal[pi]);
   notices[pi] = null;
   $('turnContent').innerHTML = `<div class="card role-reveal-card">${cardImage(r)}<span class="pill">${r.team === 'w' ? 'WEREWOLF TEAM' : r.team === 'o' ? 'OTHER TEAM' : 'VILLAGER TEAM'}</span><h2>${esc(r.name)}</h2></div>`;
   $('showTurn').textContent = 'OK（夜の行動へ）';
