@@ -989,7 +989,7 @@ function buildAction(pi, r) {
   else if (ab === 'profiler') {
     const found = hands.map((x, i) => x.id === 'serial' ? players[i] : null).filter(Boolean);
     area.innerHTML = `<h3>プロファイラーの能力</h3><p class="sub">${esc(r.desc)}</p><button class="primary wide" id="profilerGo">シリアルキラーを確認する</button>`;
-    $('profilerGo').onclick = () => doneAction(found.length ? `シリアルキラー：${found.join('、')}` : 'プレイヤーの中にシリアルキラーはいません。');
+      $('profilerGo').onclick = () => doneAction(found.length ? 'シリアルキラーを確認しました。' : 'プレイヤーの中にシリアルキラーはいません。', found.length ? `<div class="wolf-ally-grid">${found.map(name => `<div class="wolf-ally-card"><b>${esc(name)}</b>${images['serial'] ? `<img src="${images['serial']}" alt="シリアルキラー">` : ''}</div>`).join('')}</div>` : '');
   }
   else if (ab === 'red') {
     const showRedWolves = () => {
