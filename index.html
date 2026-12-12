@@ -1096,7 +1096,7 @@ function showVote() {
   $('voteTurnOk').onclick = () => {
     sfx.tap();
     $('submitVote').classList.remove('hidden');
-    $('voteChoices').innerHTML = players.map((p, i) => `<div class="vote-option ${i === current ? 'self-vote-disabled' : ''}"><input type="radio" name="vote" id="v${i}" value="${i}" ${i === current ? 'disabled' : ''}><label for="v${i}">${esc(p)}${i === current ? '（自分）' : ''}</label></div>`).join('');
+        $('voteChoices').innerHTML = players.map((p, i) => `<div class="vote-option ${i === current ? 'self-vote-disabled' : ''}"><input type="radio" name="vote" id="v${i}" value="${i}" ${i === current ? 'disabled' : ''}><label for="v${i}">${esc(p)}${i === current ? '（自分）' : ''}</label></div>`).join('') + `<div class="vote-option"><input type="radio" name="vote" id="vPeace" value="-1"><label for="vPeace">平和村（誰も処刑しない）</label></div>`;
     $('voteHint').textContent = `${players[current]} さんの番です。他の人に見られないように選んでください。`;
   };
 }
