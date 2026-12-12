@@ -1014,13 +1014,16 @@ function buildAction(pi, r) {
     area.innerHTML = `<h3>${r.id === 'cia' ? '人狼陣営の確認' : ab === 'bigwolf' ? '大狼の能力' : `${esc(r.name)}の能力`}</h3><p class="sub">${esc(r.desc)}</p><button class="primary wide" id="showWolfMates">${r.id === 'cia' ? '人狼陣営を確認する' : '仲間を確認する'}</button>`;
     $('showWolfMates').onclick = showWolfMates;
   }
-  else if (ab === 'infected') {
-    area.innerHTML = `<h3>感染者の能力</h3><p class="sub">感染させるプレイヤーを1人選んでください。選ばれた人は元の役職のまま人狼陣営（勝利条件が人狼チーム）になります。</p><div class="night-action-list">${players.map((p, i) => i === pi ? '' : `<div class="night-action-row"><div class="night-cardback">🦠</div><b>${esc(p)}</b><button data-infect-target="${i}">感染させる</button></div>`).join('')}</div>`;
-    area.querySelectorAll('[data-infect-target]').forEach(b => b.onclick = () => {
-      const t = +b.dataset.infectTarget;
-      infectedFlags[t] = true;
-      swapEvents.push({ actor: players[pi], target: players[t], before: '未感染', after: '感染（人狼陣営）', type: '感染者' });
-      doneAction(`${players[t]} を感染させました。${players[t]} は人狼陣営として扱われます。`);    });
+      else if (ab === 'infected') {
+      area.innerHTML = `<h3>感染者の能力</h3><p class="sub">感染させるプレイヤーを1人選んでください。選ばれた人は元の役職のまま人狼陣営（勝利条件が人狼チーム）になります。</p><div class="choicegrid">${players.map((p, idx) => idx === pi ? '' : `<button type="button" class="choicebtn" data-infect-target="${idx}">${esc(p)}</button>`).join('')}</div>`;
+      area.querySelectorAll('[data-infect-target]').forEach(b => b.onclick = () => {
+        sfx.tap();
+        const t = +b.dataset.infectTarget;
+        infectedFlags[t] = true;
+        swapEvents.push({ actor: players[pi], target: players[t], before: '未感染', after: '感染（人狼陣営）', type: '感染者' });
+        doneAction(`${players[t]} を感染させました。${players[t]} は人狼陣営として扱われます。`);
+      });
+    }
     else if (r.id === 'madman') {
       const wolves = nightOriginal
         .map((origRole, i) => ({ role: origRole, index: i }))
