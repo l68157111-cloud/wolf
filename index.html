@@ -10,17 +10,17 @@
 .side { display: none !important; }
 :root{--bg:#092b32;--panel:#103b43;--edge:#28636a;--ink:#f2f5e9;--muted:#b7cbc4;--blue:#42b8d1;--pink:#e34d82;--gold:#f3cf4d;--dark:#061a20}
 *{box-sizing:border-box}
-html,body{touch-action:manipulation}
+html,body{touch-action:manipulation;overflow-x:hidden}
 button,a,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
 button:disabled{cursor:not-allowed;opacity:.35}
 body{margin:0;background:radial-gradient(ellipse at top,#174a50 0,#092b32 55%,#061c23 100%);color:var(--ink);font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;min-height:100vh}
 
-header{padding:calc(12px + env(safe-area-inset-top)) 14px 11px;text-align:center;background:#061a20;border-bottom:3px solid #2b6970;position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:calc(12px + env(safe-area-inset-top)) 12px 11px;text-align:center;background:#061a20;border-bottom:3px solid #2b6970;position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .header-center{flex:1;min-width:0}
-.brand{font-size:9px;letter-spacing:.22em;color:#8db9b4}
-h1{font-size:20px;margin:3px 0;color:#fff;white-space:nowrap}
+.brand{font-size:9px;letter-spacing:.18em;color:#8db9b4}
+h1{font-size:19px;margin:3px 0;color:#fff;white-space:nowrap}
 header p{font-size:10px;color:#a9c7c0;margin:0}
-.header-btn{background:#123b44;color:#e5f5ed;border:1px solid #38727a;padding:6px 8px;font:inherit;font-size:10px;font-weight:bold;border-radius:3px;white-space:nowrap}
+.header-btn{background:#123b44;color:#e5f5ed;border:1px solid #38727a;padding:6px 8px;font:inherit;font-size:10px;font-weight:bold;border-radius:3px;white-space:nowrap;flex:0 0 auto}
 
 main{max-width:760px;margin:auto;padding:13px 11px 55px}
 .screen{display:none}.screen.active{display:block}
@@ -28,6 +28,10 @@ main{max-width:760px;margin:auto;padding:13px 11px 55px}
 h2{font-size:17px;margin:0 0 9px}
 h3{font-size:13px;margin:14px 0 7px;color:#c9e5dc}
 .sub{font-size:11px;color:var(--muted);line-height:1.65;margin:5px 0 10px}
+
+.player-head-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.player-head-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.player-head-actions button{padding:5px 7px;font-size:10px;white-space:nowrap}
 
 .team-title{font-weight:900;font-size:14px;text-align:center;padding:8px;margin:15px 0 7px;border:2px solid #07313a;color:#09242b;background:linear-gradient(#60c8dc,#2793b1)}
 .team-title.wolf{background:linear-gradient(#f77da4,#d52c68);color:#3b071b}
@@ -64,8 +68,8 @@ button.secondary{background:#244f55;color:#e5f5ed;border:2px solid #38727a;paddi
 .notice{padding:10px;background:#071f26;border:1px solid #39717a;color:#c5e0d8;font-size:11px;line-height:1.6;margin:10px 0}
 .session-box{padding:10px;background:#07232b;border:1px solid #488c96;color:#d6eee8;font-size:11px;line-height:1.55;margin:10px 0}
 .session-box b{color:#ffe477}
-.player{display:flex;gap:7px;margin:7px 0;align-items:center}.player input{flex:1}.player button{padding:8px}
-.player-pt-badge{background:#0b2830;border:1px solid #39717a;color:#f3cf4d;font-size:11px;font-weight:900;padding:9px 8px;border-radius:2px;white-space:nowrap}
+.player{display:flex;gap:7px;margin:7px 0;align-items:center}.player input{flex:1;min-width:0}.player button{padding:8px;flex:0 0 auto}
+.player-pt-badge{background:#0b2830;border:1px solid #39717a;color:#f3cf4d;font-size:11px;font-weight:900;padding:9px 8px;border-radius:2px;white-space:nowrap;flex:0 0 auto}
 
 .card{border:3px solid #4c9aa5;background:linear-gradient(145deg,#4bb4c3,#15516a);padding:18px 14px;text-align:center;min-height:180px;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:inset 0 0 0 5px #ffffff20}
 .card .big{font-size:64px}
@@ -209,8 +213,13 @@ footer{text-align:center;font-size:10px;color:#7ca19c;margin-top:24px}
 
 @media (max-width: 600px){
   main{padding:7px 9px 22px}
-  header{padding:calc(7px + env(safe-area-inset-top)) 10px 7px}
-  h1{font-size:17px;margin:2px 0}
+  header{padding:calc(7px + env(safe-area-inset-top)) 8px 7px}
+  .brand{font-size:8px;letter-spacing:.1em}
+  h1{font-size:15px;margin:2px 0}
+  header p{font-size:9px}
+  .header-btn{padding:5px 6px;font-size:9px}
+  .player-head-actions{gap:4px}
+  .player-head-actions button{padding:5px 6px;font-size:9px}
   .panel{padding:9px;margin-bottom:8px}
   h2{font-size:15px;margin-bottom:6px}
   h3{margin:9px 0 5px}
@@ -283,12 +292,12 @@ footer{text-align:center;font-size:10px;color:#7ca19c;margin-top:24px}
 <!-- 1. SETUP -->
 <section id="setup" class="screen active">
   <div class="panel">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px;flex-wrap:wrap">
+    <div class="player-head-bar">
       <h2 style="margin:0">PLAYER SETTINGS</h2>
-      <div class="row" style="gap:6px">
-        <button class="secondary" id="openSaveModalFromPlayer" style="padding:5px 8px;font-size:10px">💾 セーブ選択</button>
-        <button class="secondary" id="resetPointsBtn" style="padding:5px 8px;font-size:10px">ptリセット</button>
-        <button class="secondary" id="resetSaveBtn" style="padding:5px 8px;font-size:10px">設定初期化</button>
+      <div class="player-head-actions">
+        <button class="secondary" id="openSaveModalFromPlayer">💾 セーブ選択</button>
+        <button class="secondary" id="resetPointsBtn">ptリセット</button>
+        <button class="secondary" id="resetSaveBtn">設定初期化</button>
       </div>
     </div>
     <p class="sub">プレイヤー名を設定してください（3〜12人）。名前・役職・ポイント・セーブデータは自動保存されます。</p>
@@ -296,7 +305,7 @@ footer{text-align:center;font-size:10px;color:#7ca19c;margin-top:24px}
     <button class="secondary wide" id="addPlayer">＋ プレイヤー追加</button>
   </div>
 
-  <div class="panel">
+  <div class="panel" id="roleSettingsPanel">
     <h2>ROLE SETTINGS</h2>
     <p class="sub">カード総数は「プレイヤー人数＋3枚」。人狼は最低1枚が固定で、村人は残り枠に合わせて自動調整されます。</p>
     <div class="notice" id="capacityInfo"></div>
@@ -493,7 +502,7 @@ let players = ['プレイヤー1', 'プレイヤー2', 'プレイヤー3'];
 let pointsMap = {};
 let lastRoundEarned = [];
 let todaySession = null;
-let saveSlots = []; // [{ id, savedAtText, members: [{ name, pt }], counts: {} }]
+let saveSlots = [];
 let saveEditMode = false;
 let deck = [], hands = [], votes = [], current = 0, turnIndex = 0, turnOrder = [];
 let nightOriginal = [], swapEvents = [], notices = [], mailRecipients = [], mailIndex = 0;
@@ -610,6 +619,21 @@ function renderSessionRecord() {
   btn.disabled = false;
 }
 
+function jumpToRoleSettings() {
+  screen('setup');
+  renderPlayers();
+  renderRoles();
+  renderSessionRecord();
+  setTimeout(() => {
+    const target = $('roleSettingsPanel');
+    if (target) {
+      const headerHeight = document.querySelector('header')?.offsetHeight || 60;
+      const top = target.getBoundingClientRect().top + window.scrollY - headerHeight - 8;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+  }, 40);
+}
+
 function applySlotData(slot) {
   if (!slot || !Array.isArray(slot.members) || slot.members.length < 3) return;
   players = slot.members.map((m, i) => m.name || `プレイヤー${i + 1}`);
@@ -682,7 +706,7 @@ function renderSaveSlots() {
         <div class="save-slot-num">${idx + 1}</div>
         <div class="save-members-strip">${tilesHTML}</div>
         <div class="save-slot-actions">
-          <button type="button" class="save-load-btn" data-load-slot="${idx}">再開</button>
+          <button type="button" class="save-load-btn" data-load-slot="${idx}">役職設定へ</button>
           ${saveEditMode ? `<button type="button" class="save-del-btn" data-del-slot="${idx}">削除</button>` : ''}
         </div>
       </div>
@@ -696,7 +720,7 @@ function renderSaveSlots() {
       sfx.tap();
       applySlotData(slot);
       closeSaveModal();
-      startRound();
+      jumpToRoleSettings();
     };
   });
 
