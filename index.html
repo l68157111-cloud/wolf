@@ -1002,9 +1002,12 @@ function buildAction(pi, r) {
   }
   else if (ab === 'wolfmates' || ab === 'bigwolf') {
     const showWolfMates = () => {
-      const wolfMates = nightOriginal
-        .map((origRole, i) => ({ role: origRole, index: i }))
-        .filter(x => isWolfSideRole(x.role) && (r.id === 'cia' || x.index !== pi));
+ const wolfMates = nightOriginal
+  .map((origRole, i) => ({ role: origRole, index: i }))
+  .filter(x => {
+    const id = typeof x.role === 'string' ? x.role : x.role?.id;
+    return id !== 'madman' && isWolfSideRole(x.role) && (r.id === 'cia' || x.index !== pi);
+  });
       let matesHTML = `<h3>${r.id === 'cia' ? '人狼陣営の確認' : 'あなた以外の人狼陣営'}</h3><p class="sub">${r.id === 'cia' ? '当初人狼陣営だったプレイヤーです。' : '自分を除いた仲間のプレイヤーです。'}</p>${wolfMates.length ? `<div class="wolf-ally-grid">${wolfMates.map(x => `<div class="wolf-ally"><b>${esc(players[x.index])}</b>${images[x.role.id] ? `<img src="${images[x.role.id]}" alt="${esc(x.role.name)}">` : `<div class="wolf-ally-fallback">${x.role.icon}</div>`}<strong>${esc(x.role.name)}</strong></div>`).join('')}</div>` : '<div class="notice">ほかに人狼陣営の仲間はいません。</div>'}`;
       if (ab === 'bigwolf') {
         matesHTML += `<h3>墓場のカード</h3><div class="cardgallery">${grave.map((x, i) => `<div class="cardtile">${images[x.id] ? `<img src="${images[x.id]}" alt="${esc(x.name)}">` : `<div class="fallback">${x.icon}</div>`}<b>墓場 ${i + 1}：${esc(x.name)}</b></div>`).join('')}</div>`;
