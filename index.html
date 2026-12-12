@@ -1047,6 +1047,7 @@ $('mailNext').onclick = () => {
 function displayDiscussion() {
   stopTimer();
   timerSeconds = 180;
+  startTimer();
   paintTimer();
   const roleOrder = new Map(roles.map((r, i) => [r.id, i]));
   const orderedCards = deck.map((r, i) => ({ r, i })).sort((a, b) => {
