@@ -1028,28 +1028,27 @@ function buildAction(pi, r) {
       doneAction(`${players[t]} を感染させました。${players[t]} は人狼陣営として扱われます。`);
     });
   }
-else if (ab === 'madman') {
-  const wolves = nightOriginal
-    .map((origRole, i) => {
-      const roleId = typeof origRole === 'string' ? origRole : origRole?.id;
-      return { roleId, index: i };
-    })
-    .filter(x => x.roleId === 'wolf' || x.roleId === 'bigwolf');
+  else if (ab === 'madman') {
+    const wolves = nightOriginal
+      .map((origRole, i) => {
+        const roleId = typeof origRole === 'string' ? origRole : origRole?.id;
+        return { roleId, index: i };
+      })
+      .filter(x => x.roleId === 'wolf' || x.roleId === 'bigwolf');
 
-  if (!wolves.length) {
-    noAbility();
-  } else {
-    area.innerHTML = `<h3>狂人の能力（人狼の確認）</h3><p class="sub">このゲームにいる人狼を確認できます。</p><button type="button" class="primary wide" id="madmanCheckBtn">人狼を確認する</button>`;
-    $('madmanCheckBtn').onclick = () => {
-      sfx.tap();
-      const list = wolves
-        .map(x => `${esc(players[x.index])}（${esc(roleOf(x.roleId)?.name || x.roleId)}）`)
-        .join(' / ');
-      doneAction('人狼を確認しました。', `<p>${list}</p>`);
-    };
-  }
-}
+    if (!wolves.length) {
+      noAbility();
+    } else {
+      area.innerHTML = `<h3>狂人の能力（人狼の確認）</h3><p class="sub">このゲームにいる人狼を確認できます。</p><button type="button" class="primary wide" id="madmanCheckBtn">人狼を確認する</button>`;
+      $('madmanCheckBtn').onclick = () => {
+        sfx.tap();
+        const list = wolves
+          .map(x => `${esc(players[x.index])}（${esc(roleOf(x.roleId)?.name || x.roleId)}）`)
+          .join(' / ');
+        doneAction('人狼を確認しました。', `<p>${list}</p>`);
+      };
     }
+  }
   else {
     noAbility();
   }
