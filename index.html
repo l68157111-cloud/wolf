@@ -1002,13 +1002,13 @@ function buildAction(pi, r) {
   }
   else if (ab === 'wolfmates' || ab === 'bigwolf') {
     const showWolfMates = () => {
- const wolfMates = nightOriginal
-  .map((origRole, i) => ({ role: origRole, index: i }))
-  .filter(x => {
-    const id = typeof x.role === 'string' ? x.role : x.role?.id;
-    return id !== 'madman' && isWolfSideRole(x.role) && (r.id === 'cia' || x.index !== pi);
-  });
-      let matesHTML = `<h3>${r.id === 'cia' ? '人狼陣営の確認' : 'あなた以外の人狼陣営'}</h3><p class="sub">${r.id === 'cia' ? '当初人狼陣営だったプレイヤーです。' : '自分を除いた仲間のプレイヤーです。'}</p>${wolfMates.length ? `<div class="wolf-ally-grid">${wolfMates.map(x => `<div class="wolf-ally"><b>${esc(players[x.index])}</b>${images[x.role.id] ? `<img src="${images[x.role.id]}" alt="${esc(x.role.name)}">` : `<div class="wolf-ally-fallback">${x.role.icon}</div>`}<strong>${esc(x.role.name)}</strong></div>`).join('')}</div>` : '<div class="notice">ほかに人狼陣営の仲間はいません。</div>'}`;
+      const wolfMates = nightOriginal
+        .map((origRole, i) => {
+          const id = typeof origRole === 'string' ? origRole : origRole?.id;
+          return { role: origRole, id, index: i };
+        })
+        .filter(x => x.id !== 'madman' && isWolfSideRole(x.role) && (r.id === 'cia' || x.index !== pi));
+      let matesHTML = `<h3>${r.id === 'cia' ? '人狼陣営の確認' : 'あなた以外の人狼陣営'}</h3><p class="sub">${r.id === 'cia' ? '当初人狼陣営だったプレイヤーです。' : '自分を除いた仲間のプレイヤーです。'}</p>${wolfMates.length ? `<div class="wolf-ally-grid">${wolfMates.map(x => `<div class="wolf-ally"><b>${esc(players[x.index])}</b>${images[x.role.id] ? `<img src="${images[x.role.id]}" alt="${esc(x.role.name)}">` : `<div class="fallback">${x.role.icon}</div>`}<b>${esc(x.role.name)}</b></div>`).join('')}</div>` : '<p>自分以外に人狼陣営のプレイヤーはいません。</p>'}`;
       if (ab === 'bigwolf') {
         matesHTML += `<h3>墓場のカード</h3><div class="cardgallery">${grave.map((x, i) => `<div class="cardtile">${images[x.id] ? `<img src="${images[x.id]}" alt="${esc(x.name)}">` : `<div class="fallback">${x.icon}</div>`}<b>墓場 ${i + 1}：${esc(x.name)}</b></div>`).join('')}</div>`;
       }
@@ -1016,6 +1016,8 @@ function buildAction(pi, r) {
     };
     area.innerHTML = `<h3>${r.id === 'cia' ? '人狼陣営の確認' : ab === 'bigwolf' ? '大狼の能力' : `${esc(r.name)}の能力`}</h3><p class="sub">${esc(r.desc)}</p><button class="primary wide" id="showWolfMates">${r.id === 'cia' ? '人狼陣営を確認する' : '仲間を確認する'}</button>`;
     $('showWolfMates').onclick = showWolfMates;
+  }  
+  
   }
   else if (ab === 'infected') {
     area.innerHTML = `<h3>感染者の能力</h3><p class="sub">感染させるプレイヤーを1人選んでください。選ばれた人は元の役職のまま人狼陣営（勝利条件が人狼チーム）になります。</p><div class="night-action-list">${players.map((p, i) => i === pi ? '' : `<div class="night-action-row"><div class="night-cardback">🦠</div><b>${esc(p)}</b><button data-infect-target="${i}">感染させる</button></div>`).join('')}</div>`;
