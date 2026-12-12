@@ -989,7 +989,7 @@ function buildAction(pi, r) {
   else if (ab === 'profiler') {
     const found = hands.map((x, i) => x.id === 'serial' ? players[i] : null).filter(Boolean);
     area.innerHTML = `<h3>プロファイラーの能力</h3><p class="sub">${esc(r.desc)}</p><button class="primary wide" id="profilerGo">シリアルキラーを確認する</button>`;
-       $('profilerGo').onclick = () => doneAction(found.length ? 'シリアルキラーを確認しました。' : 'プレイヤーの中にシリアルキラーはいません。', found.length ? privateItemsHTML('シリアルキラー確認', found.map(name => ({ label: name + ' の役職', value: roles.find(x => x.id === 'serial')?.name || 'シリアルキラー', roleId: 'serial' }))) : '');
+  $('profilerGo').onclick = () => { const serialRole = roles.find(x => x.id === 'serial') || { id: 'serial', name: 'シリアルキラー' }; doneAction(found.length ? 'シリアルキラーを確認しました。' : 'プレイヤーの中にシリアルキラーはいません。', found.length ? privateItemsHTML('シリアルキラー確認', found.map(name => ({ label: name + ' の役職', role: serialRole }))) : ''); };
   }
   else if (ab === 'red') {
     const showRedWolves = () => {
