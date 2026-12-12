@@ -1021,7 +1021,6 @@ function buildAction(pi, r) {
       infectedFlags[t] = true;
       swapEvents.push({ actor: players[pi], target: players[t], before: '未感染', after: '感染（人狼陣営）', type: '感染者' });
       doneAction(`${players[t]} を感染させました。${players[t]} は人狼陣営として扱われます。`);    });
-  }
     else if (r.id === 'madman') {
       const wolves = nightOriginal
         .map((origRole, i) => ({ role: origRole, index: i }))
