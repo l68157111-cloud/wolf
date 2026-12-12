@@ -174,14 +174,36 @@ button.secondary{background:#244f55;color:#e5f5ed;border:2px solid #38727a;paddi
 
 .result-actions{display:grid;gap:9px;margin-top:14px}
 
-/* Help Modal */
-.modal-backdrop{position:fixed;inset:0;background:#020e12d9;z-index:50;display:none;align-items:center;justify-content:center;padding:14px}
+/* Retro Save Select Modal */
+.modal-backdrop{position:fixed;inset:0;background:#020e12e6;z-index:50;display:none;align-items:center;justify-content:center;padding:10px}
 .modal-backdrop.open{display:flex}
-.modal-box{background:#0c333b;border:2px solid #42b8d1;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:16px;box-shadow:0 8px 24px #000}
-.modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #28616a;padding-bottom:8px;margin-bottom:10px}
+.modal-box{background:#0c333b;border:2px solid #42b8d1;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;padding:14px;box-shadow:0 8px 24px #000}
+.modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #28616a;padding-bottom:8px;margin-bottom:10px;gap:8px}
 .modal-head h2{margin:0;font-size:16px}
 .help-item{padding:8px 0;border-bottom:1px dashed #28616a;font-size:11px;line-height:1.5}
 .help-item b{color:#f3cf4d;font-size:12px}
+
+.save-select-box{background:#041118;border:3px solid #235869;box-shadow:inset 0 0 0 2px #0a2531,0 8px 24px #000;color:#d6edf4;padding:0 0 14px}
+.save-top-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#020b10;border-bottom:2px solid #173a47;position:sticky;top:0;z-index:5}
+.save-back-link{background:transparent;border:0;color:#f5c73d;font-weight:900;font-size:14px;padding:4px 6px}
+.save-screen-title{font-size:16px;font-weight:900;color:#eef8fa;letter-spacing:.04em}
+.save-edit-btn{background:transparent;border:0;color:#eef8fa;font-weight:900;font-size:13px;padding:4px 6px}
+.save-edit-btn.active{color:#ff6b7d}
+.save-list-wrap{margin:10px 10px 0;padding:10px 10px 14px;background:linear-gradient(180deg,#082834 0%,#061e28 100%);border:2px solid #1d4e5e;border-radius:4px}
+.save-slot-item{padding:8px 4px 10px;border-bottom:1px dashed #174352}
+.save-slot-item:last-child{border-bottom:0}
+.save-date-label{font-size:11px;color:#b8d7e0;margin-bottom:6px;letter-spacing:.02em;padding-left:20px}
+.save-slot-main{display:flex;align-items:center;gap:8px}
+.save-slot-num{width:14px;font-size:15px;font-weight:900;color:#e6f4f8;text-align:center;flex:0 0 auto}
+.save-members-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;flex:1;scrollbar-width:thin}
+.save-member-tile{flex:0 0 58px;display:flex;flex-direction:column;align-items:center;background:#092430;border:2px solid #2b6476;padding:3px;border-radius:2px}
+.save-moon-art{width:100%;aspect-ratio:1/1;background:radial-gradient(circle at 30% 25%,#46b3d8 0%,#165878 65%,#0b2f45 100%);border:1px solid #75c6de;display:grid;place-items:center;font-size:22px;line-height:1;box-shadow:inset 0 0 0 2px #082332}
+.save-member-name{width:100%;margin-top:3px;background:#04131a;color:#e7f4f7;font-size:9px;text-align:center;padding:2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.save-member-pt{font-size:8px;color:#f3cf4d;font-weight:900;margin-top:1px}
+.save-slot-actions{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+.save-load-btn{background:#125973;color:#ffe875;border:1px solid #489eb8;font-size:10px;font-weight:900;padding:5px 7px;border-radius:2px;white-space:nowrap}
+.save-del-btn{background:#6d1b2c;color:#ffdbe2;border:1px solid #c94762;font-size:10px;font-weight:900;padding:5px 7px;border-radius:2px;white-space:nowrap}
+.save-empty-msg{padding:18px 10px;text-align:center;font-size:12px;color:#9fc4cf}
 
 footer{text-align:center;font-size:10px;color:#7ca19c;margin-top:24px}
 
@@ -264,11 +286,12 @@ footer{text-align:center;font-size:10px;color:#7ca19c;margin-top:24px}
     <div class="row" style="justify-content:space-between;margin-bottom:6px;flex-wrap:wrap">
       <h2 style="margin:0">PLAYER SETTINGS</h2>
       <div class="row" style="gap:6px">
+        <button class="secondary" id="openSaveModalFromPlayer" style="padding:5px 8px;font-size:10px">💾 セーブ選択</button>
         <button class="secondary" id="resetPointsBtn" style="padding:5px 8px;font-size:10px">ptリセット</button>
         <button class="secondary" id="resetSaveBtn" style="padding:5px 8px;font-size:10px">設定初期化</button>
       </div>
     </div>
-    <p class="sub">プレイヤー名を設定してください（3〜12人）。名前・役職・ポイントは自動保存されます。</p>
+    <p class="sub">プレイヤー名を設定してください（3〜12人）。名前・役職・ポイント・セーブデータは自動保存されます。</p>
     <div id="players"></div>
     <button class="secondary wide" id="addPlayer">＋ プレイヤー追加</button>
   </div>
@@ -278,7 +301,10 @@ footer{text-align:center;font-size:10px;color:#7ca19c;margin-top:24px}
     <p class="sub">カード総数は「プレイヤー人数＋3枚」。人狼は最低1枚が固定で、村人は残り枠に合わせて自動調整されます。</p>
     <div class="notice" id="capacityInfo"></div>
     <div class="session-box" id="sessionRecordBox"></div>
-    <button class="gold-btn wide" id="continueFromRoles" style="margin-bottom:10px">🔁 本日のメンバーで続ける（ポイント維持）</button>
+    <div class="row" style="gap:8px;margin-bottom:10px">
+      <button class="gold-btn" id="continueFromRoles">🔁 本日のメンバーで続ける</button>
+      <button class="secondary" id="openSaveModalFromRoles">💾 セーブデータ一覧</button>
+    </div>
     <div class="team-title">Villager Team（村人陣営）</div>
     <div id="villageRoles"></div>
     <div class="team-title wolf">Werewolf Team（人狼陣営）</div>
@@ -398,6 +424,7 @@ footer{text-align:center;font-size:10px;color:#7ca19c;margin-top:24px}
     <div id="resultList"></div>
     <div class="result-actions">
       <button class="gold-btn wide" id="continueSameMembers">🔁 前回メンバーで続ける（コンテニュー）</button>
+      <button class="secondary wide" id="openSaveModalFromResult">💾 セーブデータから選択</button>
       <button class="primary wide" id="again">もう一度遊ぶ（設定・役職変更へ）</button>
       <button class="secondary wide" id="resultResetPt">累計ポイントをリセット</button>
     </div>
@@ -406,6 +433,18 @@ footer{text-align:center;font-size:10px;color:#7ca19c;margin-top:24px}
 
 <footer>ONE NIGHT WEREWOLF + • Pass & Play Complete Edition</footer>
 </main>
+
+<!-- SAVE DATA SELECT MODAL -->
+<div class="modal-backdrop" id="saveSelectModal">
+  <div class="modal-box save-select-box">
+    <div class="save-top-bar">
+      <button type="button" class="save-back-link" id="closeSaveModal">＜ Setup</button>
+      <div class="save-screen-title">セーブデータの選択</div>
+      <button type="button" class="save-edit-btn" id="toggleSaveEdit">編集</button>
+    </div>
+    <div class="save-list-wrap" id="saveSlotList"></div>
+  </div>
+</div>
 
 <!-- HELP MODAL -->
 <div class="modal-backdrop" id="helpModal">
@@ -453,7 +492,9 @@ let roles = JSON.parse(JSON.stringify(DEFAULT_ROLES));
 let players = ['プレイヤー1', 'プレイヤー2', 'プレイヤー3'];
 let pointsMap = {};
 let lastRoundEarned = [];
-let todaySession = null; // { dateKey, updatedAt, members: [...] }
+let todaySession = null;
+let saveSlots = []; // [{ id, savedAtText, members: [{ name, pt }], counts: {} }]
+let saveEditMode = false;
 let deck = [], hands = [], votes = [], current = 0, turnIndex = 0, turnOrder = [];
 let nightOriginal = [], swapEvents = [], notices = [], mailRecipients = [], mailIndex = 0;
 let infectedFlags = [], whiteNoticeRecipients = {}, robberActorRoles = new Map();
@@ -468,14 +509,12 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roleOf = r => typeof r === 'string' ? roles.find(x => x.id === r) : (r && r.id ? (roles.find(x => x.id === r.id) || r) : r);
 const WOLF_IDS = new Set(['wolf', 'bigwolf', 'wolfrobber', 'infected']);
-// 仲間一覧・人狼存在判定用（狂人は人狼陣営一覧に映さず、人狼不在の平和村判定からも除外）
 const isWolfSideRole = r => {
   const rr = roleOf(r);
   if (!rr) return false;
   if (rr.id === 'madman') return false;
   return WOLF_IDS.has(rr.id) || rr.team === 'w';
 };
-// 勝敗・ポイント計算用（狂人は人狼陣営勝利時に +3pt 獲得対象）
 const isWolfTeamMember = r => {
   const rr = roleOf(r);
   if (!rr) return false;
@@ -490,6 +529,16 @@ function todayKey() {
   return `${y}-${m}-${day}`;
 }
 
+function formatSaveDateTime(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  const ss = String(date.getSeconds()).padStart(2, '0');
+  return `${y}/${m}/${d} ${hh}:${mm}:${ss}`;
+}
+
 function getPlayerPoints(name) {
   const key = (name || '').trim();
   return key ? (pointsMap[key] || 0) : 0;
@@ -500,6 +549,39 @@ function addPlayerPoints(name, pts) {
   pointsMap[key] = (pointsMap[key] || 0) + pts;
 }
 
+function getCurrentCountsSnapshot() {
+  const counts = {};
+  roles.forEach(r => { if (r.id !== 'villager') counts[r.id] = r.count || 0; });
+  return counts;
+}
+
+function captureSaveSlot(memberNames) {
+  const cleaned = memberNames.map((p, i) => (p || '').trim() || `プレイヤー${i + 1}`);
+  const membersSnapshot = cleaned.map(name => ({ name, pt: getPlayerPoints(name) }));
+  const countsSnapshot = getCurrentCountsSnapshot();
+  const signature = JSON.stringify({ members: membersSnapshot, counts: countsSnapshot });
+
+  if (saveSlots.length > 0) {
+    const topSig = JSON.stringify({ members: saveSlots[0].members, counts: saveSlots[0].counts });
+    if (topSig === signature) {
+      saveSlots[0].savedAtText = formatSaveDateTime();
+      saveState();
+      renderSaveSlots();
+      return;
+    }
+  }
+
+  saveSlots.unshift({
+    id: 'slot_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    savedAtText: formatSaveDateTime(),
+    members: membersSnapshot,
+    counts: countsSnapshot
+  });
+  if (saveSlots.length > 12) saveSlots = saveSlots.slice(0, 12);
+  saveState();
+  renderSaveSlots();
+}
+
 function recordTodaySession(memberNames) {
   const cleaned = memberNames.map((p, i) => (p || '').trim() || `プレイヤー${i + 1}`);
   todaySession = {
@@ -507,7 +589,7 @@ function recordTodaySession(memberNames) {
     updatedAt: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }),
     members: cleaned.map(name => ({ name, pt: getPlayerPoints(name) }))
   };
-  saveState();
+  captureSaveSlot(cleaned);
   renderSessionRecord();
 }
 
@@ -526,6 +608,34 @@ function renderSessionRecord() {
     .join(' / ');
   box.innerHTML = `<b>${dayLabel}のメンバー記録（${todaySession.updatedAt || ''}更新）：</b><br>${listText}`;
   btn.disabled = false;
+}
+
+function applySlotData(slot) {
+  if (!slot || !Array.isArray(slot.members) || slot.members.length < 3) return;
+  players = slot.members.map((m, i) => m.name || `プレイヤー${i + 1}`);
+  slot.members.forEach(m => {
+    const key = (m.name || '').trim();
+    if (key && typeof m.pt === 'number') {
+      pointsMap[key] = m.pt;
+    }
+  });
+  if (slot.counts && typeof slot.counts === 'object') {
+    roles.forEach(r => {
+      if (r.id !== 'villager' && typeof slot.counts[r.id] === 'number') {
+        r.count = slot.counts[r.id];
+      }
+    });
+  }
+  todaySession = {
+    dateKey: todayKey(),
+    updatedAt: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }),
+    members: slot.members.map(m => ({ name: m.name, pt: m.pt || 0 }))
+  };
+  saveState();
+  renderPlayers();
+  renderRoles();
+  renderSessionRecord();
+  renderSaveSlots();
 }
 
 function jumpToTodaySession() {
@@ -547,6 +657,86 @@ function jumpToTodaySession() {
   sfx.tap();
   startRound();
 }
+
+function renderSaveSlots() {
+  const listEl = $('saveSlotList');
+  if (!listEl) return;
+  if (!saveSlots.length) {
+    listEl.innerHTML = '<div class="save-empty-msg">保存されたセーブデータはありません。<br>ゲームを開始すると自動でスロットに記録されます。</div>';
+    return;
+  }
+  listEl.innerHTML = saveSlots.map((slot, idx) => {
+    const members = Array.isArray(slot.members) ? slot.members : [];
+    const tilesHTML = members.map((m, mIdx) => {
+      const displayName = m.name || `Player${mIdx + 1}`;
+      const ptVal = typeof m.pt === 'number' ? m.pt : getPlayerPoints(displayName);
+      return `<div class="save-member-tile" title="${esc(displayName)} (${ptVal}pt)">
+        <div class="save-moon-art">🌙</div>
+        <div class="save-member-name">${esc(displayName)}</div>
+        <div class="save-member-pt">${ptVal}pt</div>
+      </div>`;
+    }).join('');
+    return `<div class="save-slot-item">
+      <div class="save-date-label">save date:${esc(slot.savedAtText || '')}</div>
+      <div class="save-slot-main">
+        <div class="save-slot-num">${idx + 1}</div>
+        <div class="save-members-strip">${tilesHTML}</div>
+        <div class="save-slot-actions">
+          <button type="button" class="save-load-btn" data-load-slot="${idx}">再開</button>
+          ${saveEditMode ? `<button type="button" class="save-del-btn" data-del-slot="${idx}">削除</button>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  listEl.querySelectorAll('[data-load-slot]').forEach(btn => {
+    btn.onclick = () => {
+      const slot = saveSlots[Number(btn.dataset.loadSlot)];
+      if (!slot) return;
+      sfx.tap();
+      applySlotData(slot);
+      closeSaveModal();
+      startRound();
+    };
+  });
+
+  listEl.querySelectorAll('[data-del-slot]').forEach(btn => {
+    btn.onclick = () => {
+      const slotIdx = Number(btn.dataset.delSlot);
+      if (slotIdx < 0 || slotIdx >= saveSlots.length) return;
+      sfx.tap();
+      saveSlots.splice(slotIdx, 1);
+      saveState();
+      renderSaveSlots();
+    };
+  });
+}
+
+function openSaveModal() {
+  saveEditMode = false;
+  $('toggleSaveEdit').textContent = '編集';
+  $('toggleSaveEdit').classList.remove('active');
+  renderSaveSlots();
+  sfx.tap();
+  $('saveSelectModal').classList.add('open');
+}
+function closeSaveModal() {
+  sfx.tap();
+  $('saveSelectModal').classList.remove('open');
+}
+
+$('openSaveModalFromPlayer').onclick = openSaveModal;
+$('openSaveModalFromRoles').onclick = openSaveModal;
+$('openSaveModalFromResult').onclick = openSaveModal;
+$('closeSaveModal').onclick = closeSaveModal;
+$('saveSelectModal').onclick = e => { if (e.target === $('saveSelectModal')) closeSaveModal(); };
+$('toggleSaveEdit').onclick = () => {
+  saveEditMode = !saveEditMode;
+  $('toggleSaveEdit').textContent = saveEditMode ? '完了' : '編集';
+  $('toggleSaveEdit').classList.toggle('active', saveEditMode);
+  sfx.tap();
+  renderSaveSlots();
+};
 
 /* Web Audio API Sound Effects */
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -587,9 +777,8 @@ $('soundToggle').onclick = () => {
 function saveState() {
   try {
     const customRoles = roles.filter(r => r.custom);
-    const counts = {};
-    roles.forEach(r => { if (r.id !== 'villager') counts[r.id] = r.count || 0; });
-    localStorage.setItem('onw_complete_state', JSON.stringify({ players, counts, customRoles, pointsMap, todaySession }));
+    const counts = getCurrentCountsSnapshot();
+    localStorage.setItem('onw_complete_state', JSON.stringify({ players, counts, customRoles, pointsMap, todaySession, saveSlots }));
   } catch (e) {}
 }
 function loadState() {
@@ -604,6 +793,9 @@ function loadState() {
       }
       if (saved.todaySession && typeof saved.todaySession === 'object') {
         todaySession = saved.todaySession;
+      }
+      if (Array.isArray(saved.saveSlots)) {
+        saveSlots = saved.saveSlots;
       }
       if (Array.isArray(saved.customRoles)) {
         saved.customRoles.forEach(cr => {
@@ -641,9 +833,13 @@ function resetAllPoints() {
   if (todaySession && Array.isArray(todaySession.members)) {
     todaySession.members.forEach(m => { m.pt = 0; });
   }
+  saveSlots.forEach(slot => {
+    if (Array.isArray(slot.members)) slot.members.forEach(m => { m.pt = 0; });
+  });
   saveState();
   renderPlayers();
   renderSessionRecord();
+  renderSaveSlots();
   if ($('results').classList.contains('active')) showResults();
   sfx.tap();
 }
@@ -660,9 +856,11 @@ $('resetSaveBtn').onclick = () => {
   pointsMap = {};
   lastRoundEarned = [];
   todaySession = null;
+  saveSlots = [];
   renderPlayers();
   renderRoles();
   renderSessionRecord();
+  renderSaveSlots();
   sfx.tap();
 };
 
@@ -1536,6 +1734,7 @@ paintTimer();
 renderPlayers();
 renderRoles();
 renderSessionRecord();
+renderSaveSlots();
 </script>
 </body>
 </html>
