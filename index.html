@@ -1028,18 +1028,18 @@ function buildAction(pi, r) {
       doneAction(`${players[t]} を感染させました。${players[t]} は人狼陣営として扱われます。`);
     });
   }
-  else if (ab === 'madman') {
+    else if (ab === 'madman') {
     const wolves = nightOriginal
-      .map((origRole, i) => {
-        const roleId = typeof origRole === 'string' ? origRole : origRole?.id;
-        return { roleId, index: i };
-      })
+      .map((origRole, i) => ({
+        roleId: typeof origRole === 'string' ? origRole : origRole?.id,
+        index: i
+      }))
       .filter(x => x.roleId === 'wolf' || x.roleId === 'bigwolf');
 
     if (!wolves.length) {
       noAbility();
     } else {
-      area.innerHTML = `<h3>狂人の能力（人狼の確認）</h3><p class="sub">このゲームにいる人狼を確認できます。</p><button type="button" class="primary wide" id="madmanCheckBtn">人狼を確認する</button>`;
+      area.innerHTML = '<h3>狂人の能力（人狼の確認）</h3><p class="sub">このゲームにいる人狼を確認できます。</p><button type="button" class="primary wide" id="madmanCheckBtn">人狼を確認する</button>';
       $('madmanCheckBtn').onclick = () => {
         sfx.tap();
         const list = wolves
@@ -1049,10 +1049,6 @@ function buildAction(pi, r) {
       };
     }
   }
-  else {
-    noAbility();
-  }
-}
 
 /* Post-night notice / bread delivery for players whose turns already passed */
 function renderMail() {
