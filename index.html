@@ -1088,10 +1088,17 @@ $('individualVote').onclick = () => startVoteMode('individual');
 $('unanimousVote').onclick = () => startVoteMode('unanimous');
 
 function showVote() {
-  $('voteTitle').textContent = `個人投票 — ${players[current]}`;
+  $('voteTitle').textContent = `個人投票 - ${players[current]}`;
   $('voteBar').style.width = (current / players.length * 100) + '%';
-  $('voteChoices').innerHTML = players.map((p, i) => `<div class="vote-option ${i === current ? 'self-vote-disabled' : ''}"><input type="radio" name="vote" id="v${i}" value="${i}" ${i === current ? 'disabled' : ''}><label for="v${i}">${esc(p)}${i === current ? '（自分・投票不可）' : ''}</label></div>`).join('') + `<div class="vote-option"><input type="radio" name="vote" id="vnone" value="-1"><label for="vnone">誰も処刑しない（平和村）</label></div>`;
-  $('voteHint').textContent = `${players[current]} さんの番です。他の人に見られないように選んでください。`;
+  $('voteHint').textContent = 'ほかの人に画面が見えないことを確認してから「OK」を押してください。';
+  $('submitVote').classList.add('hidden');
+  $('voteChoices').innerHTML = `<div class="vote-turn-box"><div class="vote-turn-name">${esc(players[current])} さんの番</div><button type="button" class="primary wide" id="voteTurnOk">OK</button></div>`;
+  $('voteTurnOk').onclick = () => {
+    sfx.tap();
+    $('submitVote').classList.remove('hidden');
+    $('voteChoices').innerHTML = players.map((p, i) => `<div class="vote-option ${i === current ? 'self-vote-disabled' : ''}"><input type="radio" name="vote" id="v${i}" value="${i}" ${i === current ? 'disabled' : ''}><label for="v${i}">${esc(p)}${i === current ? '（自分）' : ''}</label></div>`).join('');
+    $('voteHint').textContent = `${players[current]} さんの番です。他の人に見られないように選んでください。`;
+  };
 }
 function showUnanimousVote() {
   $('voteTitle').textContent = '一斉投票';
