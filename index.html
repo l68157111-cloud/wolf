@@ -111,9 +111,18 @@ button.secondary{background:#244f55;color:#e5f5ed;border:2px solid #38727a;paddi
 .seer-target-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
 .seer-target{min-width:0;min-height:40px;padding:8px 6px;background:#092831;color:#fff;border:1px solid #39717a;font:inherit;font-size:12px;font-weight:800;overflow-wrap:anywhere}
 
+/* Detective Result UI */
+.detective-panel{margin:10px 0;padding:14px 10px;background:#061f26;border:3px solid #55bfd0;box-shadow:0 4px 0 #03151a;text-align:center}
+.detective-pair{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 12px}
+.detective-card{width:min(42vw,148px);display:flex;flex-direction:column;align-items:center;gap:6px;background:#092430;border:2px solid #2b6476;padding:6px;border-radius:3px}
+.detective-player-top{width:100%;background:#04131a;color:#eef8fa;font-size:13px;font-weight:900;padding:5px 6px;border-radius:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detective-moon-box{width:100%;aspect-ratio:1/1;background:radial-gradient(circle at 30% 25%,#46b3d8 0%,#165878 65%,#0b2f45 100%);border:2px solid #75c6de;display:grid;place-items:center;font-size:44px;line-height:1;box-shadow:inset 0 0 0 3px #082332;border-radius:2px}
+.detective-verdict{margin-top:6px;padding:10px 12px;border-radius:4px;font-size:16px;font-weight:900;letter-spacing:.03em;border:2px solid #489eb8;background:#0b2c38;color:#ffe875}
+.detective-verdict.diff{background:#341220;border-color:#d95379;color:#ff9bb5}
+
 /* Wolf Ally Grid */
 .wolf-ally-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
-.wolf-ally{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 7px;background:#092831;border:2px solid #39717a;text-align:center;min-width:0}
+.wolf-ally{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 7px;background:#092831;border:2px solid #397178;text-align:center;min-width:0}
 .wolf-ally>b{font-size:clamp(16px,5vw,21px);line-height:1.2;overflow-wrap:anywhere;color:#fff}
 .wolf-ally img,.wolf-ally-fallback{width:min(100%,140px);aspect-ratio:3/4;object-fit:cover;border:2px solid #80b7b9;background:linear-gradient(145deg,#4bb4c3,#15516a)}
 .wolf-ally-fallback{display:grid;place-items:center;font-size:54px}
@@ -476,6 +485,7 @@ footer{text-align:center;font-size:10px;color:#7ca19c;margin-top:24px}
 <script>
 const DEFAULT_ROLES = [
   {id:'seer',name:'占い師',team:'v',icon:'🔮',ability:'seer',desc:'プレイヤー1人の役職を見るか、墓場にある3枚のカードをすべて確認できます。'},
+  {id:'detective',name:'名探偵',team:'v',icon:'🕵️‍♂️',ability:'detective',desc:'自分以外のプレイヤー2人をランダムに抽選し、その2人が同じ陣営かどうかわかります（人狼か村人かまでは分かりません）。'},
   {id:'robber',name:'怪盗',team:'v',icon:'🗝️',ability:'robber',desc:'他プレイヤー1人と役職を交換し、交換後の自分の役職を確認します。勝利条件は交換後の役職に従います。'},
   {id:'white_robber',name:'白怪盗',team:'v',icon:'🎩',ability:'robber',desc:'他プレイヤー1人と役職を交換します。さらにランダムなプレイヤー1人に「白怪盗がいる」という予告状が届きます。勝利条件は交換後の役職に従います。'},
   {id:'villager',name:'村人',team:'v',icon:'🧑‍🌾',ability:'none',desc:'特別な夜の能力はありません。議論と推理で人狼を見つけ出しましょう。'},
@@ -529,6 +539,12 @@ const isWolfTeamMember = r => {
   if (!rr) return false;
   return WOLF_IDS.has(rr.id) || rr.id === 'madman' || rr.team === 'w';
 };
+
+function getDetectiveFactionKey(roleObj, playerIdx) {
+  if (infectedFlags[playerIdx] || isWolfTeamMember(roleObj)) return 'w';
+  if (roleObj && roleObj.team === 'o') return 'o';
+  return 'v';
+}
 
 function todayKey() {
   const d = new Date();
@@ -1235,7 +1251,35 @@ function buildAction(pi, r) {
     $('abilityInfoOK').onclick = () => doneAction(r.id === 'baker' ? 'パンは開始時にランダムな1人へ届けられました。' : r.id === 'mob' ? '訪問通知は開始時にランダムな1人へ届けられました。' : '能力を発揮することはありませんでした。');
   };
 
-  if (ab === 'seer') {
+  if (ab === 'detective') {
+    area.innerHTML = `<h3>名探偵の能力</h3><p class="sub">${esc(r.desc)}</p><button class="primary wide" id="detectiveInvestigateBtn">2人をランダム抽選して調べる</button>`;
+    $('detectiveInvestigateBtn').onclick = () => {
+      const candidates = players.map((_, i) => i).filter(i => i !== pi);
+      if (candidates.length < 2) {
+        doneAction('自分以外のプレイヤーが2人未満のため抽選できませんでした。');
+        return;
+      }
+      const picked = shuffle(candidates).slice(0, 2);
+      const [aIdx, bIdx] = picked;
+      const sameTeam = getDetectiveFactionKey(hands[aIdx], aIdx) === getDetectiveFactionKey(hands[bIdx], bIdx);
+      const verdictText = sameTeam ? '同じ陣営です。' : '同じ陣営ではありません。';
+      const html = `<div class="detective-panel">
+        <div class="detective-pair">
+          <div class="detective-card">
+            <div class="detective-player-top">${esc(players[aIdx])}</div>
+            <div class="detective-moon-box">🌙</div>
+          </div>
+          <div class="detective-card">
+            <div class="detective-player-top">${esc(players[bIdx])}</div>
+            <div class="detective-moon-box">🌙</div>
+          </div>
+        </div>
+        <div class="detective-verdict ${sameTeam ? '' : 'diff'}">${verdictText}</div>
+      </div>`;
+      doneAction('調査結果を確認しました。', html);
+    };
+  }
+  else if (ab === 'seer') {
     area.innerHTML = `<h3>${esc(r.name)}の能力</h3><p class="sub">占いたいプレイヤーを選ぶか、下のボタンで墓場のカードをすべて確認できます。</p><div class="seer-target-grid">${players.map((p, i) => i === pi ? '' : `<button class="seer-target" data-seer-target="${i}">${esc(p)} を占う</button>`).join('')}</div><button class="night-bottom" id="seerGrave">墓場のカードを見る</button>`;
     area.querySelectorAll('[data-seer-target]').forEach(b => b.onclick = () => {
       const t = +b.dataset.seerTarget;
