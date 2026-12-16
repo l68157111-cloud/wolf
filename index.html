@@ -475,7 +475,7 @@ footer{text-align:center;font-size:10px;color:#7ca19c;margin-top:24px}
       <b>基本ルール＆ポイント：</b><br>
       ・カードは「人数＋3枚」を使用し、余った3枚は墓場に置かれます。<br>
       ・<b>獲得ポイント：</b>人狼陣営勝利（狂人も含む） ＝ <b>＋3 pt</b> ／ 村人陣営勝利（平和村の狂人も含む） ＝ <b>＋2 pt</b> ／ 第三陣営勝利 ＝ <b>＋2 pt</b>。<br>
-      ・<b>勝利優先順位：</b>第三陣営（吊人・シリアルキラー）の条件達成 ＞ 人狼処刑時の追加道連れ（赤ずきん狙撃で人狼勝利）／狩人の道連れ ＞ 人狼の処刑有無（村人陣営 vs 人狼陣営）。
+      ・<b>勝利優先順位：</b>第三陣営（吊人・シリアルキラー）の条件達成 ＞ ニガ人狼の過半数未達処刑失敗 ＞ 人狼処刑時の追加道連れ（赤ずきん狙撃で人狼勝利）／狩人の道連れ ＞ 人狼の処刑有無（村人陣営 vs 人狼陣営）。
     </div>
     <h3>全役職一覧</h3>
     <div id="helpRoleList"></div>
@@ -499,6 +499,7 @@ const DEFAULT_ROLES = [
   {id:'cia',name:'CIA',team:'v',icon:'🕶️',ability:'wolfmates',desc:'村人陣営でありながら、夜にすべての人狼陣営プレイヤーを確認できます。正体がバレないように立ち回りましょう。'},
   {id:'hunter',name:'狩人',team:'v',icon:'🏹',ability:'none',desc:'投票で自分が処刑された場合、指定したプレイヤー1人を道連れにします。道連れ相手が人狼なら村人陣営の勝利。'},
   {id:'wolf',name:'人狼',team:'w',icon:'🐺',ability:'wolfmates',desc:'他の人狼陣営の仲間を確認できます。人狼陣営が1人も処刑されなければ人狼チームの勝利です。'},
+  {id:'bitter_wolf',name:'ニガ人狼',team:'w',icon:'🐺',ability:'wolfmates',desc:'人狼陣営です。他の人狼陣営の仲間を確認できます。最多得票になっても過半数に達していない場合は処刑が実行できず、人狼陣営の勝利になります。'},
   {id:'madman',name:'狂人',team:'w',icon:'🎭',ability:'madman',desc:'人狼・大狼を確認できます（人狼陣営の仲間一覧には映りません）。人狼勝利で+3pt、平和村では村人陣営扱い（+2pt）。'},
   {id:'bigwolf',name:'大狼',team:'w',icon:'🐺',ability:'bigwolf',desc:'人狼陣営の仲間を確認できるうえに、墓場にある3枚のカードもすべて確認できます。'},
   {id:'wolfrobber',name:'怪盗オオカミ',team:'w',icon:'🐺',ability:'robber',desc:'人狼陣営の怪盗です。他プレイヤー1人と役職を交換できます（交換後の役職の陣営になります）。'},
@@ -520,6 +521,7 @@ let infectedFlags = [], whiteNoticeRecipients = {}, robberActorRoles = new Map()
 let playerSwapSummary = [];
 let executedFinal = [], executionLog = [], hunterQueue = [], hunterCursor = 0, hunterShotWolf = false;
 let wolfRevengeQueue = [], wolfRevengeCursor = 0, wolfKilledRed = false;
+let bitterWolfExecutionFailed = false;
 let timerSeconds = 180, timerHandle = null, voteMode = 'individual';
 let soundEnabled = true;
 const images = {};
@@ -527,7 +529,7 @@ const images = {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roleOf = r => typeof r === 'string' ? roles.find(x => x.id === r) : (r && r.id ? (roles.find(x => x.id === r.id) || r) : r);
-const WOLF_IDS = new Set(['wolf', 'bigwolf', 'wolfrobber', 'infected']);
+const WOLF_IDS = new Set(['wolf', 'bitter_wolf', 'bigwolf', 'wolfrobber', 'infected']);
 const isWolfSideRole = r => {
   const rr = roleOf(r);
   if (!rr) return false;
@@ -1164,6 +1166,7 @@ function startRound() {
   wolfRevengeQueue = [];
   wolfRevengeCursor = 0;
   wolfKilledRed = false;
+  bitterWolfExecutionFailed = false;
   nightOriginal = hands.map(x => ({ ...x }));
   turnOrder = players.map((_, i) => i);
   screen('turn');
@@ -1390,11 +1393,11 @@ function buildAction(pi, r) {
         const rr = roleOf(origRole);
         return { roleId: rr?.id, role: rr, index: i };
       })
-      .filter(x => x.roleId === 'wolf' || x.roleId === 'bigwolf');
+      .filter(x => x.roleId === 'wolf' || x.roleId === 'bitter_wolf' || x.roleId === 'bigwolf');
 
     if (!wolves.length) {
       area.innerHTML = `<h3>狂人の能力（人狼の確認）</h3><p class="sub">${esc(r.desc)}</p><button class="primary wide" id="madmanNoWolfBtn">OK</button>`;
-      $('madmanNoWolfBtn').onclick = () => doneAction('このゲームに人狼（wolf / bigwolf）はいませんでした。');
+      $('madmanNoWolfBtn').onclick = () => doneAction('このゲームに人狼（wolf / bitter_wolf / bigwolf）はいませんでした。');
     } else {
       area.innerHTML = '<h3>狂人の能力（人狼の確認）</h3><p class="sub">このゲームにいる人狼・大狼を確認できます。</p><button type="button" class="primary wide" id="madmanCheckBtn">人狼を確認する</button>';
       $('madmanCheckBtn').onclick = () => {
@@ -1528,10 +1531,23 @@ $('judgeContinue').onclick = () => { sfx.win(); showResults(); };
 let judgeTargets = [];
 function beginJudgement() {
   const tally = Array(players.length).fill(0);
-  votes.forEach((v, i) => { if (v >= 0) tally[v] += (hands[i].id === 'chief' ? 2 : 1); });
+  let totalValidVotes = 0;
+  votes.forEach((v, i) => {
+    if (v >= 0) {
+      const w = (hands[i].id === 'chief' ? 2 : 1);
+      tally[v] += w;
+      totalValidVotes += w;
+    }
+  });
   const max = Math.max(...tally);
   const isAllTieOne = max === 1 && tally.filter(n => n === 1).length === players.length;
-  judgeTargets = (max > 0 && !isAllTieOne) ? tally.map((n, i) => n === max ? i : -1).filter(i => i >= 0) : [];
+  const topTargets = (max > 0 && !isAllTieOne) ? tally.map((n, i) => n === max ? i : -1).filter(i => i >= 0) : [];
+
+  const bitterWolfTop = topTargets.some(i => hands[i].id === 'bitter_wolf');
+  const reachedMajority = totalValidVotes > 0 && max > totalValidVotes / 2;
+  bitterWolfExecutionFailed = bitterWolfTop && !reachedMajority;
+
+  judgeTargets = topTargets;
   executedFinal = [...judgeTargets];
   executionLog = judgeTargets.map(i => ({ player: i, reason: '投票' }));
   hunterQueue = judgeTargets.filter(i => hands[i].id === 'hunter');
@@ -1562,9 +1578,15 @@ function renderJudgement() {
     sfx.burn();
     judgeTargets.forEach(i => area.querySelector(`[data-burn-player="${i}"]`)?.classList.add('burn-target'));
     setTimeout(() => {
-      if (wolfRevengeQueue.length) processWolfRevenge();
-      else if (hunterQueue.length) processHunter();
-      else finishJudgement();
+      if (bitterWolfExecutionFailed) {
+        finishJudgement();
+      } else if (wolfRevengeQueue.length) {
+        processWolfRevenge();
+      } else if (hunterQueue.length) {
+        processHunter();
+      } else {
+        finishJudgement();
+      }
     }, 1350);
   };
 }
@@ -1686,6 +1708,10 @@ function showResults() {
   } else if (serialWinner) {
     verdict = 'シリアルキラーの単独勝利！';
     winSpec.mode = 'serial';
+  } else if (bitterWolfExecutionFailed) {
+    verdict = '処刑が実行できず人狼陣営の勝利！';
+    winSpec.mode = 'faction';
+    winSpec.winFaction = 'w';
   } else if (wolfKilledRed) {
     verdict = '人狼の追加道連れで赤ずきんを撃破！人狼チームの勝利！';
     winSpec.mode = 'faction';
